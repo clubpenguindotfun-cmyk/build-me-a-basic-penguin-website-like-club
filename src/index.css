@@ -177,3 +177,38 @@ body {
 .pop-in {
   animation: pop-in 0.3s ease-out;
 }
+
+/* ---------- Fish Frenzy: falling fish ---------- */
+@keyframes fish-fall {
+  from {
+    top: -8%;
+  }
+  to {
+    top: 106%;
+  }
+}
+
+.fish-fall {
+  top: -8%;
+  animation-name: fish-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-iteration-count: 1;
+}
+
+/* ---------- Night sky stars ---------- */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.twinkle {
+  animation-name: twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}

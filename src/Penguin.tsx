@@ -1,16 +1,19 @@
+export type Hat = 'none' | 'party' | 'top' | 'beanie' | 'crown' | 'cap'
+
 interface PenguinProps {
   color: string
   facing: 1 | -1
   walking: boolean
   emote: 'none' | 'wave' | 'jump' | 'dance'
   name: string
+  hat?: Hat
 }
 
 /**
  * A cute 2D penguin drawn as inline SVG so it can be recolored freely.
  * `facing` flips it horizontally; `walking` swaps in a little flipper/foot motion.
  */
-export default function Penguin({ color, facing, walking, emote, name }: PenguinProps) {
+export default function Penguin({ color, facing, walking, emote, name, hat = 'none' }: PenguinProps) {
   // Slightly darker shade for the belly/beak shadows.
   const dark = shade(color, -28)
   const light = shade(color, 22)
@@ -134,6 +137,9 @@ export default function Penguin({ color, facing, walking, emote, name }: Penguin
         {/* rosy cheeks */}
         <ellipse cx="35" cy="48" rx="4" ry="2.6" fill="#ff8fa3" opacity="0.55" />
         <ellipse cx="63" cy="47" rx="4" ry="2.6" fill="#ff8fa3" opacity="0.55" />
+
+        {/* hat / accessory */}
+        <HatShape hat={hat} />
       </svg>
 
       {/* name tag (kept upright regardless of facing flip) */}
@@ -147,6 +153,61 @@ export default function Penguin({ color, facing, walking, emote, name }: Penguin
       )}
     </div>
   )
+}
+
+/** Draws the selected hat sitting on top of the penguin's head. */
+function HatShape({ hat }: { hat: Hat }) {
+  switch (hat) {
+    case 'party':
+      return (
+        <g>
+          <path d="M48 -8 L34 22 L62 22 Z" fill="#ff5d8f" />
+          <path d="M48 -8 L41 7 L55 7 Z" fill="#ffd166" />
+          <path d="M41 14 L55 14 L53 22 L43 22 Z" fill="#4cc9f0" />
+          <circle cx="48" cy="-8" r="4" fill="#ffe66d" />
+        </g>
+      )
+    case 'top':
+      return (
+        <g>
+          <rect x="28" y="19" width="40" height="6" rx="3" fill="#2b2b3a" />
+          <rect x="35" y="-6" width="26" height="26" rx="3" fill="#2b2b3a" />
+          <rect x="35" y="10" width="26" height="6" fill="#e0483d" />
+        </g>
+      )
+    case 'beanie':
+      return (
+        <g>
+          <path d="M30 22 Q48 -8 66 22 Z" fill="#e0483d" />
+          <rect x="28" y="18" width="40" height="8" rx="4" fill="#ffffff" />
+          <circle cx="48" cy="-6" r="6" fill="#ffffff" />
+        </g>
+      )
+    case 'crown':
+      return (
+        <g>
+          <path
+            d="M30 22 L30 4 L39 14 L48 0 L57 14 L66 4 L66 22 Z"
+            fill="#ffd23f"
+            stroke="#e6a700"
+            strokeWidth="1.5"
+          />
+          <circle cx="30" cy="4" r="2.6" fill="#ff5d8f" />
+          <circle cx="48" cy="0" r="2.8" fill="#4cc9f0" />
+          <circle cx="66" cy="4" r="2.6" fill="#ff5d8f" />
+        </g>
+      )
+    case 'cap':
+      return (
+        <g>
+          <path d="M30 20 Q48 -4 66 20 Z" fill="#2f7dd1" />
+          <path d="M62 20 Q82 18 84 24 L62 24 Z" fill="#255f9e" />
+          <circle cx="48" cy="0" r="3" fill="#ffffff" />
+        </g>
+      )
+    default:
+      return null
+  }
 }
 
 /** Lighten (positive amt) or darken (negative amt) a hex color. */

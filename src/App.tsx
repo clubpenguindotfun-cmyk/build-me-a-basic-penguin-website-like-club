@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Penguin from './Penguin'
+import Penguin, { type Hat } from './Penguin'
 
 type Emote = 'none' | 'wave' | 'jump' | 'dance'
 
@@ -12,6 +12,15 @@ interface Ripple {
   id: number
   x: number
   y: number
+}
+
+interface Fish {
+  id: number
+  /** horizontal position as a percentage of the world width */
+  left: number
+  emoji: string
+  duration: number
+  rotate: number
 }
 
 interface WorldSpot {
@@ -102,6 +111,18 @@ const EMOTE_LINES: Record<Exclude<Emote, 'none'>, string> = {
   dance: "Let's dance! 🎶",
 }
 
+const HATS: { id: Hat; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🙅', label: 'None' },
+  { id: 'party', emoji: '🥳', label: 'Party hat' },
+  { id: 'top', emoji: '🎩', label: 'Top hat' },
+  { id: 'beanie', emoji: '🧶', label: 'Beanie' },
+  { id: 'crown', emoji: '👑', label: 'Crown' },
+  { id: 'cap', emoji: '🧢', label: 'Cap' },
+]
+
+const FISH_EMOJIS = ['🐟', '🐠', '🐡', '🦐']
+const CATCH_LINES = ['Yum! 🐟', 'Gotcha!', 'Tasty!', 'Nice catch!', 'Mmm, fishy!']
+
 const SPEED = 260 // pixels per second
 
 export default function App() {
@@ -116,6 +137,8 @@ export default function App() {
   const [facing, setFacing] = useState<1 | -1>(1)
   const [color, setColor] = useState(COLORS[0].value)
   const [name, setName] = useState('Pengu')
+  const [hat, setHat] = useState<Hat>('none')
+  const [night, setNight] = useState(false)
   const [emote, setEmote] = useState<Emote>('none')
   const [emoteKey, setEmoteKey] = useState(0)
 
@@ -123,10 +146,15 @@ export default function App() {
   const [ripples, setRipples] = useState<Ripple[]>([])
   const [chatText, setChatText] = useState('')
 
+  const [fishMode, setFishMode] = useState(false)
+  const [fishes, setFishes] = useState<Fish[]>([])
+  const [score, setScore] = useState(0)
+
   const bubbleTimer = useRef<number | null>(null)
   const emoteTimer = useRef<number | null>(null)
   const pendingMsg = useRef<string | null>(null)
   const rippleId = useRef(0)
+  const fishId = useRef(0)
 
   // Measure the world and place the penguin near the center on first mount.
   useLayoutEffect(() => {
@@ -256,6 +284,54 @@ export default function App() {
     [chatText, say],
   )
 
+  const toggleFishMode = useCallback(() => {
+    setFishMode((on) => {
+      const next = !on
+      if (next) {
+        setScore(0)
+        setFishes([])
+        say('Fish Frenzy! Tap the fish! 🎣', 2400)
+      } else {
+        setFishes([])
+      }
+      return next
+    })
+  }, [say])
+
+  // Spawn falling fish while Fish Frenzy is active.
+  useEffect(() => {
+    if (!fishMode) return
+    const spawn = () => {
+      setFishes((fs) => [
+        ...fs,
+        {
+          id: fishId.current++,
+          left: 6 + Math.random() * 88,
+          emoji: FISH_EMOJIS[Math.floor(Math.random() * FISH_EMOJIS.length)],
+          duration: 4.2 + Math.random() * 2.6,
+          rotate: Math.random() * 40 - 20,
+        },
+      ])
+    }
+    spawn()
+    const iv = window.setInterval(spawn, 850)
+    return () => window.clearInterval(iv)
+  }, [fishMode])
+
+  const catchFish = useCallback(
+    (e: React.MouseEvent, id: number) => {
+      e.stopPropagation()
+      setFishes((fs) => fs.filter((f) => f.id !== id))
+      setScore((s) => s + 1)
+      say(CATCH_LINES[Math.floor(Math.random() * CATCH_LINES.length)], 900)
+    },
+    [say],
+  )
+
+  const removeFish = useCallback((id: number) => {
+    setFishes((fs) => fs.filter((f) => f.id !== id))
+  }, [])
+
   useEffect(() => {
     return () => {
       if (bubbleTimer.current) window.clearTimeout(bubbleTimer.current)
@@ -267,8 +343,14 @@ export default function App() {
     emote === 'jump' ? 'emote-jump' : emote === 'dance' ? 'emote-dance' : ''
 
   return (
-    <div className="flex h-full w-full flex-col bg-gradient-to-b from-[#bfe9ff] to-[#7ec8e3]">
-      <Header name={name} setName={setName} />
+    <div
+      className={`flex h-full w-full flex-col transition-colors duration-700 ${
+        night
+          ? 'bg-gradient-to-b from-[#0b1026] to-[#1b2a5b]'
+          : 'bg-gradient-to-b from-[#bfe9ff] to-[#7ec8e3]'
+      }`}
+    >
+      <Header name={name} setName={setName} night={night} setNight={setNight} />
 
       <div className="relative flex-1 overflow-hidden">
         {/* ===== Game world ===== */}
@@ -277,16 +359,43 @@ export default function App() {
           onClick={handleWorldClick}
           className="relative h-full w-full cursor-pointer select-none"
         >
-          {/* Sky gradient + sun */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#a9e4ff] via-[#cbefff] to-[#eafaff]" />
-          <div className="pointer-events-none absolute right-[8%] top-[6%] h-24 w-24 rounded-full bg-yellow-200/80 blur-[2px] shadow-[0_0_60px_30px_rgba(255,241,150,0.55)]" />
+          {/* Sky gradient */}
+          <div
+            className={`pointer-events-none absolute inset-0 transition-colors duration-700 ${
+              night
+                ? 'bg-gradient-to-b from-[#0a0f2c] via-[#1a2350] to-[#33456f]'
+                : 'bg-gradient-to-b from-[#a9e4ff] via-[#cbefff] to-[#eafaff]'
+            }`}
+          />
+
+          {/* Stars (night only) */}
+          {night && <Stars />}
+
+          {/* Sun / Moon */}
+          {night ? (
+            <div className="pointer-events-none absolute right-[8%] top-[6%] h-20 w-20 rounded-full bg-[#f5f3d6] shadow-[0_0_50px_20px_rgba(245,243,214,0.35)]">
+              <div className="absolute right-2 top-2 h-14 w-14 rounded-full bg-[#0a0f2c]/85" />
+            </div>
+          ) : (
+            <div className="pointer-events-none absolute right-[8%] top-[6%] h-24 w-24 rounded-full bg-yellow-200/80 blur-[2px] shadow-[0_0_60px_30px_rgba(255,241,150,0.55)]" />
+          )}
 
           {/* Distant mountains */}
           <Mountains />
 
           {/* Snow ground */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] rounded-t-[45%] bg-gradient-to-b from-white to-[#eaf6ff]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%] bg-white/70" />
+          <div
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[52%] rounded-t-[45%] transition-colors duration-700 ${
+              night
+                ? 'bg-gradient-to-b from-[#dbe6ff] to-[#aebede]'
+                : 'bg-gradient-to-b from-white to-[#eaf6ff]'
+            }`}
+          />
+          <div
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[40%] transition-colors duration-700 ${
+              night ? 'bg-[#cdd8f0]/70' : 'bg-white/70'
+            }`}
+          />
 
           {/* Frozen pond */}
           <div className="pointer-events-none absolute left-[42%] top-[68%] h-[16%] w-[26%] -translate-x-1/2 rounded-[50%] bg-gradient-to-br from-[#cdeeff] to-[#9fd8f5] opacity-80 shadow-inner" />
@@ -320,6 +429,26 @@ export default function App() {
               className="click-ripple pointer-events-none absolute z-20 h-8 w-8 rounded-full border-4 border-white/90"
               style={{ left: r.x, top: r.y }}
             />
+          ))}
+
+          {/* Falling fish (Fish Frenzy) */}
+          {fishes.map((f) => (
+            <button
+              key={f.id}
+              onClick={(e) => catchFish(e, f.id)}
+              onAnimationEnd={() => removeFish(f.id)}
+              className="fish-fall absolute select-none leading-none focus:outline-none active:opacity-70"
+              style={{
+                left: `${f.left}%`,
+                fontSize: 40,
+                zIndex: 35,
+                animationDuration: `${f.duration}s`,
+                transform: `rotate(${f.rotate}deg)`,
+              }}
+              aria-label="Catch fish"
+            >
+              <span className="drop-shadow-[0_4px_3px_rgba(0,0,0,0.25)]">{f.emoji}</span>
+            </button>
           ))}
 
           {/* ===== The penguin ===== */}
@@ -358,6 +487,7 @@ export default function App() {
                   walking={walking}
                   emote={emote}
                   name={name}
+                  hat={hat}
                 />
               </div>
             </div>
@@ -367,9 +497,19 @@ export default function App() {
           <Snow />
         </div>
 
+        {/* Score HUD (Fish Frenzy) */}
+        {fishMode && (
+          <div className="pointer-events-none absolute left-3 top-3 z-40 flex items-center gap-2 rounded-full bg-white/85 px-4 py-1.5 text-sm font-extrabold text-deepsea shadow backdrop-blur-sm">
+            <span className="text-lg">🐟</span>
+            <span>Caught: {score}</span>
+          </div>
+        )}
+
         {/* Hint */}
         <div className="pointer-events-none absolute left-1/2 top-3 z-40 -translate-x-1/2 rounded-full bg-white/70 px-4 py-1.5 text-xs font-bold text-deepsea shadow backdrop-blur-sm sm:text-sm">
-          👆 Click anywhere to waddle • click the objects to explore
+          {fishMode
+            ? '🎣 Tap the falling fish to catch them!'
+            : '👆 Click anywhere to waddle • click the objects to explore'}
         </div>
       </div>
 
@@ -378,7 +518,12 @@ export default function App() {
         colors={COLORS}
         color={color}
         setColor={setColor}
+        hats={HATS}
+        hat={hat}
+        setHat={setHat}
         onEmote={doEmote}
+        fishMode={fishMode}
+        onToggleFish={toggleFishMode}
         chatText={chatText}
         setChatText={setChatText}
         onSendChat={sendChat}
@@ -392,9 +537,13 @@ export default function App() {
 function Header({
   name,
   setName,
+  night,
+  setNight,
 }: {
   name: string
   setName: (v: string) => void
+  night: boolean
+  setNight: (v: boolean) => void
 }) {
   return (
     <header className="z-40 flex items-center justify-between gap-3 bg-deepsea/95 px-4 py-2.5 text-white shadow-md">
@@ -404,16 +553,25 @@ function Header({
           Penguin&nbsp;Club
         </h1>
       </div>
-      <label className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
-        <span className="hidden sm:inline">Your name:</span>
-        <input
-          value={name}
-          maxLength={12}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Pengu"
-          className="w-28 rounded-full border-2 border-white/40 bg-white/15 px-3 py-1 text-white placeholder-white/60 outline-none focus:border-white sm:w-36"
-        />
-      </label>
+      <div className="flex items-center gap-3">
+        <button
+          onClick={() => setNight(!night)}
+          title={night ? 'Switch to day' : 'Switch to night'}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-lg transition-transform hover:scale-110 hover:bg-white/25 active:scale-95"
+        >
+          {night ? '🌙' : '☀️'}
+        </button>
+        <label className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
+          <span className="hidden sm:inline">Your name:</span>
+          <input
+            value={name}
+            maxLength={12}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Pengu"
+            className="w-28 rounded-full border-2 border-white/40 bg-white/15 px-3 py-1 text-white placeholder-white/60 outline-none focus:border-white sm:w-36"
+          />
+        </label>
+      </div>
     </header>
   )
 }
@@ -422,7 +580,12 @@ function Controls({
   colors,
   color,
   setColor,
+  hats,
+  hat,
+  setHat,
   onEmote,
+  fishMode,
+  onToggleFish,
   chatText,
   setChatText,
   onSendChat,
@@ -430,57 +593,98 @@ function Controls({
   colors: { name: string; value: string }[]
   color: string
   setColor: (v: string) => void
+  hats: { id: Hat; emoji: string; label: string }[]
+  hat: Hat
+  setHat: (v: Hat) => void
   onEmote: (kind: 'wave' | 'jump' | 'dance') => void
+  fishMode: boolean
+  onToggleFish: () => void
   chatText: string
   setChatText: (v: string) => void
   onSendChat: (e: React.FormEvent) => void
 }) {
   return (
-    <div className="z-40 flex flex-col gap-3 border-t-4 border-white/60 bg-deepsea/95 px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
-      {/* colors */}
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide opacity-80">Color</span>
-        <div className="flex flex-wrap gap-1.5">
-          {colors.map((c) => (
-            <button
-              key={c.value}
-              onClick={() => setColor(c.value)}
-              title={c.name}
-              className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
-                color === c.value ? 'border-white ring-2 ring-white/70' : 'border-white/30'
-              }`}
-              style={{ backgroundColor: c.value }}
-            />
-          ))}
+    <div className="z-40 flex flex-col gap-3 border-t-4 border-white/60 bg-deepsea/95 px-4 py-3 text-white">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        {/* colors */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide opacity-80">Color</span>
+          <div className="flex flex-wrap gap-1.5">
+            {colors.map((c) => (
+              <button
+                key={c.value}
+                onClick={() => setColor(c.value)}
+                title={c.name}
+                className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
+                  color === c.value ? 'border-white ring-2 ring-white/70' : 'border-white/30'
+                }`}
+                style={{ backgroundColor: c.value }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* hats */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide opacity-80">Hat</span>
+          <div className="flex flex-wrap gap-1.5">
+            {hats.map((h) => (
+              <button
+                key={h.id}
+                onClick={() => setHat(h.id)}
+                title={h.label}
+                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-base transition-transform hover:scale-110 ${
+                  hat === h.id
+                    ? 'border-white bg-white/25 ring-2 ring-white/70'
+                    : 'border-white/30 bg-white/10'
+                }`}
+              >
+                {h.emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* emotes */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide opacity-80">Emote</span>
+          <div className="flex gap-1.5">
+            <EmoteBtn onClick={() => onEmote('wave')} emoji="👋" label="Wave" />
+            <EmoteBtn onClick={() => onEmote('jump')} emoji="⬆️" label="Jump" />
+            <EmoteBtn onClick={() => onEmote('dance')} emoji="🕺" label="Dance" />
+          </div>
         </div>
       </div>
 
-      {/* emotes */}
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide opacity-80">Emote</span>
-        <div className="flex gap-1.5">
-          <EmoteBtn onClick={() => onEmote('wave')} emoji="👋" label="Wave" />
-          <EmoteBtn onClick={() => onEmote('jump')} emoji="⬆️" label="Jump" />
-          <EmoteBtn onClick={() => onEmote('dance')} emoji="🕺" label="Dance" />
-        </div>
-      </div>
-
-      {/* chat */}
-      <form onSubmit={onSendChat} className="flex flex-1 items-center gap-2 sm:max-w-xs">
-        <input
-          value={chatText}
-          onChange={(e) => setChatText(e.target.value)}
-          maxLength={80}
-          placeholder="Say something…"
-          className="w-full rounded-full border-2 border-white/40 bg-white/15 px-4 py-1.5 text-sm text-white placeholder-white/60 outline-none focus:border-white"
-        />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* mini-game toggle */}
         <button
-          type="submit"
-          className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-extrabold text-deepsea shadow transition-transform hover:scale-105 active:scale-95"
+          onClick={onToggleFish}
+          className={`flex items-center gap-2 self-start rounded-full px-4 py-1.5 text-sm font-extrabold shadow transition-transform hover:scale-105 active:scale-95 ${
+            fishMode ? 'bg-red-400 text-white' : 'bg-white text-deepsea'
+          }`}
         >
-          Say
+          <span className="text-base">🎣</span>
+          {fishMode ? 'Stop Fish Frenzy' : 'Play Fish Frenzy'}
         </button>
-      </form>
+
+        {/* chat */}
+        <form onSubmit={onSendChat} className="flex flex-1 items-center gap-2 sm:max-w-xs">
+          <input
+            value={chatText}
+            onChange={(e) => setChatText(e.target.value)}
+            maxLength={80}
+            placeholder="Say something…"
+            className="w-full rounded-full border-2 border-white/40 bg-white/15 px-4 py-1.5 text-sm text-white placeholder-white/60 outline-none focus:border-white"
+          />
+          <button
+            type="submit"
+            className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-extrabold text-deepsea shadow transition-transform hover:scale-105 active:scale-95"
+          >
+            Say
+          </button>
+        </form>
+      </div>
     </div>
   )
 }
@@ -542,6 +746,35 @@ function Snow() {
               width: size,
               height: size,
               opacity,
+              animationDuration: `${duration}s`,
+              animationDelay: `${delay}s`,
+            }}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
+function Stars() {
+  const stars = Array.from({ length: 46 })
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {stars.map((_, i) => {
+        const left = (i * 61) % 100
+        const top = (i * 37) % 55
+        const size = 1.5 + ((i * 5) % 3)
+        const duration = 2 + ((i * 7) % 4)
+        const delay = -((i * 3) % 5)
+        return (
+          <span
+            key={i}
+            className="twinkle absolute rounded-full bg-white"
+            style={{
+              left: `${left}%`,
+              top: `${top}%`,
+              width: size,
+              height: size,
               animationDuration: `${duration}s`,
               animationDelay: `${delay}s`,
             }}
