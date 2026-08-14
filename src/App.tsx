@@ -134,6 +134,7 @@ const HATS: { id: Hat; emoji: string; label: string }[] = [
   { id: 'beanie', emoji: '🧶', label: 'Beanie' },
   { id: 'crown', emoji: '👑', label: 'Crown' },
   { id: 'cap', emoji: '🧢', label: 'Cap' },
+  { id: 'capback', emoji: '🧢', label: 'Backwards cap' },
 ]
 
 const FISH_EMOJIS = ['🐟', '🐠', '🐡', '🦐']

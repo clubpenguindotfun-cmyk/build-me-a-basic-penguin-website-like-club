@@ -1,4 +1,4 @@
-export type Hat = 'none' | 'party' | 'top' | 'beanie' | 'crown' | 'cap'
+export type Hat = 'none' | 'party' | 'top' | 'beanie' | 'crown' | 'cap' | 'capback'
 
 interface PenguinProps {
   color: string
@@ -202,6 +202,22 @@ function HatShape({ hat }: { hat: Hat }) {
         <g>
           <path d="M30 20 Q48 -4 66 20 Z" fill="#2f7dd1" />
           <path d="M62 20 Q82 18 84 24 L62 24 Z" fill="#255f9e" />
+          <circle cx="48" cy="0" r="3" fill="#ffffff" />
+        </g>
+      )
+    case 'capback':
+      return (
+        <g>
+          {/* dome */}
+          <path d="M30 20 Q48 -4 66 20 Z" fill="#e63946" />
+          {/* seam highlight */}
+          <path d="M48 -3 L48 20" stroke="#b02a37" strokeWidth="1.4" />
+          {/* brim pointing backward (to the left in local space) */}
+          <path d="M34 20 Q14 18 12 24 L34 24 Z" fill="#c1121f" />
+          {/* snapback strap + adjuster hole at the front */}
+          <rect x="62" y="13" width="6" height="8" rx="1.5" fill="#f1faee" stroke="#b02a37" strokeWidth="1" />
+          <circle cx="65" cy="17" r="1.2" fill="#c1121f" />
+          {/* top button */}
           <circle cx="48" cy="0" r="3" fill="#ffffff" />
         </g>
       )
