@@ -1,31 +1,30 @@
-# Penguin Club 🐧
+# build-me-a-basic-penguin-website-like-club
 
-A basic Club Penguin–style web game built with Vite + React + TypeScript + Tailwind CSS.
+Built with [everything.tech](https://buildeverything.fun)
 
-Click anywhere on the snowy plaza and your penguin waddles there. Customize your
-penguin's color, type messages that pop up as speech bubbles, play quick emotes,
-and click the world objects to interact.
-
-## Features
-
-- **Click to move** — the penguin waddles toward wherever you click, flipping to face the right direction.
-- **Waddle animation** — a bouncy, tilting walk cycle while moving.
-- **Color customization** — recolor your penguin on the fly.
-- **Chat & emotes** — type a message for a speech bubble, or trigger fun emotes.
-- **Interactive world** — click the igloo, snowman, sign, and more for reactions.
-
-## Getting started
+## Getting Started
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open the printed local URL.
+## Files
 
-## Build
-
-```bash
-npm run build          # production build to dist/
-npm run build:preview  # single self-contained HTML preview
-```
+- `.gitignore`
+- `README.md`
+- `index.html`
+- `package-lock.json`
+- `package.json`
+- `postcss.config.js`
+- `src/App.tsx`
+- `src/Penguin.tsx`
+- `src/index.css`
+- `src/main.tsx`
+- `src/vite-env.d.ts`
+- `tailwind.config.js`
+- `tsconfig.app.json`
+- `tsconfig.json`
+- `tsconfig.node.json`
+- `vite.config.ts`
+- `vite.singlefile.config.ts`
