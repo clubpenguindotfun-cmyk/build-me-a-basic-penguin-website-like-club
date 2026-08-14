@@ -44,6 +44,22 @@ const COLORS = [
   { name: 'Orange', value: '#f0862e' },
   { name: 'Aqua', value: '#22b8b0' },
   { name: 'Black', value: '#2b2b3a' },
+  { name: 'Yellow', value: '#f6c445' },
+  { name: 'Lime', value: '#8bc63f' },
+  { name: 'Teal', value: '#12a4a4' },
+  { name: 'Sky', value: '#56c2f0' },
+  { name: 'Indigo', value: '#4f46e5' },
+  { name: 'Magenta', value: '#d6409f' },
+  { name: 'Coral', value: '#ff7a66' },
+  { name: 'Peach', value: '#ffb08a' },
+  { name: 'Mint', value: '#63d6a5' },
+  { name: 'Lavender', value: '#b39ddb' },
+  { name: 'Rose', value: '#f2839f' },
+  { name: 'Brown', value: '#8a5a3c' },
+  { name: 'Slate', value: '#64748b' },
+  { name: 'Gold', value: '#e0a92e' },
+  { name: 'Crimson', value: '#c0304a' },
+  { name: 'Snow', value: '#dfe7ef' },
 ]
 
 const SPOTS: WorldSpot[] = [
