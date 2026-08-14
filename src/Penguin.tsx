@@ -1,4 +1,5 @@
 export type Hat = 'none' | 'party' | 'top' | 'beanie' | 'crown' | 'cap' | 'capback'
+export type Costume = 'none' | 'tux'
 
 interface PenguinProps {
   color: string
@@ -7,13 +8,14 @@ interface PenguinProps {
   emote: 'none' | 'wave' | 'jump' | 'dance'
   name: string
   hat?: Hat
+  costume?: Costume
 }
 
 /**
  * A cute 2D penguin drawn as inline SVG so it can be recolored freely.
  * `facing` flips it horizontally; `walking` swaps in a little flipper/foot motion.
  */
-export default function Penguin({ color, facing, walking, emote, name, hat = 'none' }: PenguinProps) {
+export default function Penguin({ color, facing, walking, emote, name, hat = 'none', costume = 'none' }: PenguinProps) {
   // Slightly darker shade for the belly/beak shadows.
   const dark = shade(color, -28)
   const light = shade(color, 22)
@@ -101,6 +103,9 @@ export default function Penguin({ color, facing, walking, emote, name, hat = 'no
             }}
           />
         </g>
+
+        {/* costume (worn on the body, under the face) */}
+        <CostumeShape costume={costume} />
 
         {/* head area — eyes */}
         <g>
@@ -219,6 +224,38 @@ function HatShape({ hat }: { hat: Hat }) {
           <circle cx="65" cy="17" r="1.2" fill="#c1121f" />
           {/* top button */}
           <circle cx="48" cy="0" r="3" fill="#ffffff" />
+        </g>
+      )
+    default:
+      return null
+  }
+}
+
+/** Draws the selected costume on the penguin's body. */
+function CostumeShape({ costume }: { costume: Costume }) {
+  switch (costume) {
+    case 'tux':
+      return (
+        <g>
+          {/* black jacket lapels framing a white shirt front */}
+          <path
+            d="M35 57 L48 55 L61 57 L54 79 L48 70 L42 79 Z"
+            fill="#1f2233"
+            stroke="#12131f"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+          {/* subtle lapel highlights */}
+          <path d="M41 60 L46 71" stroke="#3a3f5c" strokeWidth="1" fill="none" />
+          <path d="M55 60 L50 71" stroke="#3a3f5c" strokeWidth="1" fill="none" />
+          {/* shirt buttons */}
+          <circle cx="48" cy="75" r="1.5" fill="#2b2b3a" />
+          <circle cx="48" cy="81" r="1.5" fill="#2b2b3a" />
+          <circle cx="48" cy="87" r="1.5" fill="#2b2b3a" />
+          {/* bow tie at the collar */}
+          <path d="M48 58 L39 53 L39 63 Z" fill="#20222f" />
+          <path d="M48 58 L57 53 L57 63 Z" fill="#20222f" />
+          <rect x="45.5" y="54.5" width="5" height="7" rx="1.6" fill="#12131f" />
         </g>
       )
     default:

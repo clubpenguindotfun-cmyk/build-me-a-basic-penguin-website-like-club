@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Penguin, { type Hat } from './Penguin'
+import Penguin, { type Hat, type Costume } from './Penguin'
 
 type Emote = 'none' | 'wave' | 'jump' | 'dance'
 
@@ -137,6 +137,11 @@ const HATS: { id: Hat; emoji: string; label: string }[] = [
   { id: 'capback', emoji: '🧢', label: 'Backwards cap' },
 ]
 
+const COSTUMES: { id: Costume; emoji: string; label: string }[] = [
+  { id: 'none', emoji: '🙅', label: 'None' },
+  { id: 'tux', emoji: '🤵', label: 'Tuxedo' },
+]
+
 const FISH_EMOJIS = ['🐟', '🐠', '🐡', '🦐']
 const CATCH_LINES = ['Yum! 🐟', 'Gotcha!', 'Tasty!', 'Nice catch!', 'Mmm, fishy!']
 
@@ -155,6 +160,7 @@ export default function App() {
   const [color, setColor] = useState(COLORS[0].value)
   const [name, setName] = useState('Pengu')
   const [hat, setHat] = useState<Hat>('none')
+  const [costume, setCostume] = useState<Costume>('none')
   const [night, setNight] = useState(false)
   const [emote, setEmote] = useState<Emote>('none')
   const [emoteKey, setEmoteKey] = useState(0)
@@ -505,6 +511,7 @@ export default function App() {
                   emote={emote}
                   name={name}
                   hat={hat}
+                  costume={costume}
                 />
               </div>
             </div>
@@ -538,6 +545,9 @@ export default function App() {
         hats={HATS}
         hat={hat}
         setHat={setHat}
+        costumes={COSTUMES}
+        costume={costume}
+        setCostume={setCostume}
         onEmote={doEmote}
         fishMode={fishMode}
         onToggleFish={toggleFishMode}
@@ -600,6 +610,9 @@ function Controls({
   hats,
   hat,
   setHat,
+  costumes,
+  costume,
+  setCostume,
   onEmote,
   fishMode,
   onToggleFish,
@@ -613,6 +626,9 @@ function Controls({
   hats: { id: Hat; emoji: string; label: string }[]
   hat: Hat
   setHat: (v: Hat) => void
+  costumes: { id: Costume; emoji: string; label: string }[]
+  costume: Costume
+  setCostume: (v: Costume) => void
   onEmote: (kind: 'wave' | 'jump' | 'dance') => void
   fishMode: boolean
   onToggleFish: () => void
@@ -657,6 +673,27 @@ function Controls({
                 }`}
               >
                 {h.emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* costumes */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide opacity-80">Costume</span>
+          <div className="flex flex-wrap gap-1.5">
+            {costumes.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setCostume(c.id)}
+                title={c.label}
+                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-base transition-transform hover:scale-110 ${
+                  costume === c.id
+                    ? 'border-white bg-white/25 ring-2 ring-white/70'
+                    : 'border-white/30 bg-white/10'
+                }`}
+              >
+                {c.emoji}
               </button>
             ))}
           </div>
